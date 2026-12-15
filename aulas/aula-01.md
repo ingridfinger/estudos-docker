@@ -1,4 +1,4 @@
-# 🐳 Aula 01 - Introdução ao Docker
+# 🐳₊˚⊹ Aula 01 - Introdução ao Docker
 
 ## 1. O que é Docker?
 
