@@ -4,7 +4,7 @@
 
 O **Docker Engine** é a tecnologia responsável por construir e executar containers, além de gerenciar recursos como imagens, redes e volumes.
 
-Ele funciona por meio de uma arquitetura cliente-servidor, na qual diferentes componentes trabalham juntos para receber solicitações, processar comandos e executar operações relacionadas aos containers.
+Ele utiliza uma arquitetura cliente-servidor (*client-server*), na qual diferentes componentes trabalham juntos para receber solicitações, processar comandos e executar operações relacionadas aos containers.
 
 Seus principais componentes são:
 
@@ -12,7 +12,7 @@ Seus principais componentes são:
 - **Docker Daemon:** serviço responsável por gerenciar os recursos e executar as operações solicitadas.
 - **Docker API:** interface que permite a comunicação entre o Client e o Daemon.
 
-Esses componentes formam a estrutura básica de funcionamento do Docker Engine.
+Essa arquitetura permite que o usuário interaja com o Docker por meio de comandos, enquanto os componentes internos realizam as operações solicitadas.
 
 ## 2. Componentes principais
 
@@ -30,58 +30,118 @@ Estamos utilizando o Docker Client.
 
 Ele recebe os comandos digitados pelo usuário e envia as solicitações ao Docker Daemon por meio da Docker API.
 
-O Client não executa diretamente as operações solicitadas. Ele funciona como intermediário entre o usuário e o Daemon.
+O Client não executa diretamente as operações solicitadas. Sua função é permitir a comunicação com o serviço responsável pelo gerenciamento do Docker.
+
+Além do terminal, existem outras ferramentas que podem atuar como clientes e se comunicar com o Docker Engine.
 
 ### 2.2. Docker Daemon
 
-O **Docker Daemon** é o serviço responsável por processar as solicitações recebidas e gerenciar os recursos do Docker.
+O **Docker Daemon** é o serviço responsável por processar as solicitações recebidas e executar as operações relacionadas ao Docker.
 
-Ele funciona em segundo plano e é responsável por operações como:
+Seu processo principal é chamado `dockerd` e funciona em segundo plano.
 
-- Construir e gerenciar imagens;
-- Criar, executar e remover containers;
-- Gerenciar redes;
-- Gerenciar volumes.
+Ele gerencia diferentes recursos, como:
 
-Por exemplo, quando solicitamos a criação de um container, o Daemon recebe a solicitação e realiza as operações necessárias para disponibilizar o ambiente.
+- **Containers:** criação, execução, interrupção e remoção.
+- **Imagens:** armazenamento e gerenciamento das imagens.
+- **Redes:** comunicação entre containers.
+- **Volumes:** armazenamento persistente de dados.
+
+Por exemplo, quando solicitamos a criação de um container, o Daemon recebe a solicitação e realiza as operações necessárias para disponibilizá-lo.
+
+O Daemon também pode se comunicar com outros serviços, como repositórios de imagens, para obter os recursos necessários à execução de uma aplicação.
 
 ### 2.3. Docker API
 
-A **Docker API** é a interface utilizada para permitir a comunicação entre o Docker Client e o Docker Daemon.
+A **Docker API** é a interface utilizada para estabelecer a comunicação entre o Docker Client e o Docker Daemon.
 
-Por meio dela, o Client envia solicitações e recebe respostas relacionadas às operações realizadas pelo Daemon.
+Ela disponibiliza operações que permitem consultar e gerenciar os recursos do Docker.
 
-Essa comunicação pode ocorrer por diferentes mecanismos, como sockets locais ou conexões de rede, dependendo da configuração do ambiente.
+Quando digitamos um comando no terminal, o Client transforma essa solicitação em uma requisição que pode ser interpretada pelo Daemon.
+
+A comunicação normalmente acontece por meio de uma API HTTP, utilizando um socket local ou outro mecanismo de conexão configurado.
+
+A API também permite que outras ferramentas e aplicações interajam com o Docker sem precisar utilizar diretamente o terminal.
 
 ## 3. Como os componentes trabalham juntos?
 
-Os componentes do Docker trabalham de maneira integrada para permitir que o usuário execute operações por meio de comandos.
+Os três componentes trabalham de maneira integrada para executar as operações solicitadas pelo usuário.
 
-### Fluxo de execução
+### 3.1. Fluxo de execução
 
-Quando executamos um comando no terminal, acontece o seguinte processo:
+O fluxo básico de comunicação acontece da seguinte maneira:
 
 1. **Solicitação:** o usuário digita um comando no Docker Client.
 2. **Comunicação:** o Client envia a solicitação por meio da Docker API.
 3. **Processamento:** o Docker Daemon recebe e interpreta a solicitação.
-4. **Execução:** o Daemon realiza a operação solicitada.
-5. **Resposta:** o resultado da operação é retornado ao Client e apresentado ao usuário.
+4. **Execução:** o Daemon realiza a operação solicitada, como criar um container ou consultar uma imagem.
+5. **Resposta:** o resultado da operação é retornado ao Client.
+6. **Exibição:** o Client apresenta o resultado no terminal.
 
-### Exemplo prático
+### 3.2. Exemplo prático: executando um container
 
-Ao executar:
+Considere o comando:
 
 ```bash
 docker run hello-world
 ```
 
-O Docker Client envia a solicitação para executar um container.
+Nesse caso, o processo acontece da seguinte maneira:
 
-O Docker Daemon verifica se a imagem `hello-world` está disponível localmente. Caso não esteja, realiza o download de um registro de imagens.
+**1. Docker Client**
 
-Em seguida, cria e executa um container a partir dessa imagem, retornando ao Client a saída produzida pelo programa.
+Recebe o comando digitado no terminal e envia a solicitação ao Daemon.
 
-Dessa forma, o Client funciona como interface de interação, enquanto o Daemon é responsável pelo gerenciamento e pela execução das operações.
+**2. Docker API**
+
+Permite que o Client encaminhe a solicitação ao serviço responsável pelo gerenciamento do Docker.
+
+**3. Docker Daemon**
+
+Verifica se a imagem `hello-world` está disponível localmente.
+
+Caso não esteja, obtém a imagem do repositório configurado. Em seguida, cria e inicia o container.
+
+**4. Resultado**
+
+O programa dentro do container é executado, exibe a mensagem `Hello from Docker!` e encerra sua execução.
+
+O resultado é apresentado ao usuário no terminal.
+
+### 3.3. Representação da arquitetura
+
+```text
++-----------------------------+
+|           Usuário           |
++-----------------------------+
+              |
+              v
++-----------------------------+
+|        Docker Client        |
+|         (docker CLI)        |
++-----------------------------+
+              |
+              v
++-----------------------------+
+|          Docker API         |
++-----------------------------+
+              |
+              v
++-----------------------------+
+|        Docker Daemon        |
+|          (dockerd)          |
++-----------------------------+
+              |
+       +------+------+ 
+       |      |      |
+       v      v      v
+   Imagens Containers Redes
+              |
+              v
+           Volumes
+```
+
+Essa representação simplifica o funcionamento interno. O ponto principal é compreender que o Client recebe os comandos, a API permite a comunicação e o Daemon executa as operações.
 
 ## 4. Docker Engine x Docker Desktop
 
@@ -89,57 +149,97 @@ Embora estejam relacionados, **Docker Engine e Docker Desktop não são a mesma 
 
 ### 4.1. Docker Engine
 
-É a tecnologia responsável por construir e executar containers, além de gerenciar imagens, redes e volumes.
+O Docker Engine é a tecnologia responsável por construir e executar containers, além de gerenciar imagens, redes e volumes.
 
-Ele pode funcionar em diferentes sistemas operacionais e ambientes compatíveis.
+Ele contém os componentes necessários para receber solicitações, gerenciar recursos e executar as operações do Docker.
 
 ### 4.2. Docker Desktop
 
-O **Docker Desktop** é um aplicativo que facilita a utilização do Docker em sistemas como Windows e macOS.
+O **Docker Desktop** é uma aplicação que facilita a instalação, configuração e utilização do Docker em sistemas como Windows e macOS.
 
-Ele reúne ferramentas e recursos que permitem configurar e gerenciar o ambiente Docker, incluindo:
+Ele oferece:
 
-- Integração com o Docker Engine;
-- Interface gráfica para visualizar e gerenciar recursos;
-- Configurações de recursos e integração;
-- Suporte à integração com WSL 2 no Windows;
-- Ferramentas para trabalhar com containers e imagens.
+- Interface gráfica para visualizar e gerenciar containers.
+- Gerenciamento de imagens, volumes e redes.
+- Integração com ambientes Linux no Windows.
+- Configurações relacionadas aos recursos disponíveis para o Docker.
+- Componentes necessários para executar o ambiente Docker.
 
-No Windows, o Docker Desktop permite utilizar o Docker sem precisar instalar e configurar manualmente toda a infraestrutura Linux necessária para executar containers Linux.
+Também é possível utilizar o Docker diretamente pelo terminal, executando comandos pelo PowerShell ou por outros terminais compatíveis.
 
-Também é possível interagir com o Docker pelo terminal, utilizando o Docker Client no PowerShell ou em outros terminais compatíveis.
+### 4.3. Comparação
+
+| Característica | Docker Engine | Docker Desktop |
+|---|---|---|
+| Função | Tecnologia responsável pela execução e pelo gerenciamento dos containers. | Aplicação que facilita a instalação e a utilização do Docker. |
+| Componentes | Possui componentes como Client, Daemon e API. | Integra e disponibiliza o ambiente Docker em sistemas compatíveis. |
+| Gerenciamento | Gerencia imagens, containers, redes e volumes. | Oferece interface gráfica e ferramentas de gerenciamento. |
+| Interface gráfica | Não depende de uma interface gráfica. | Disponibiliza uma interface gráfica. |
+
+Portanto, o Docker Desktop não substitui o conceito de Docker Engine. Ele facilita a instalação, a configuração e a utilização do ambiente Docker.
 
 ## 5. Docker no Windows e WSL 2
 
 O **WSL 2 (Windows Subsystem for Linux 2)** é um recurso do Windows que permite executar um ambiente Linux por meio de uma máquina virtual leve, integrada ao sistema operacional.
 
-O Docker Desktop pode utilizar o WSL 2 como backend para executar containers Linux no Windows.
+Ele possibilita utilizar ferramentas e aplicações desenvolvidas para Linux sem precisar substituir o Windows como sistema operacional principal.
 
-### 5.1. Como funciona essa integração?
+### 5.1. Por que o Docker utiliza o WSL 2?
 
-No ambiente utilizado para os estudos, a estrutura funciona da seguinte maneira:
+Containers Linux precisam de um kernel Linux para funcionar.
 
-| Componente | Responsabilidade |
-|---|---|
-| Windows | Sistema operacional principal. |
-| Docker Desktop | Aplicativo responsável por integrar e gerenciar o ambiente Docker. |
-| WSL 2 | Fornece o ambiente Linux utilizado pelo Docker Desktop. |
-| Docker Engine | Constrói, executa e gerencia os containers. |
-| Containers | Executam aplicações em ambientes isolados. |
+Como o Windows possui um kernel diferente, o Docker Desktop pode utilizar o WSL 2 como backend para disponibilizar o ambiente necessário à execução desses containers.
 
-### 5.2. Por que utilizar WSL 2?
+Dessa forma, é possível executar containers Linux no Windows sem precisar instalar e gerenciar manualmente uma máquina virtual Linux tradicional.
 
-O WSL 2 permite utilizar ferramentas e aplicações desenvolvidas para Linux sem precisar substituir o Windows como sistema operacional principal.
+### 5.2. Como funciona essa integração?
 
-Entre suas vantagens estão:
+No ambiente Windows, a estrutura pode ser representada assim:
 
-- Acesso a ferramentas e comandos Linux;
-- Integração com ferramentas de desenvolvimento do Windows;
-- Compatibilidade com o Docker Desktop;
-- Possibilidade de executar containers Linux;
-- Ambiente de desenvolvimento mais próximo de servidores Linux.
+```text
++----------------------------------+
+|             Windows              |
+|                                  |
+|  +----------------------------+  |
+|  |       Docker Desktop       |  |
+|  +----------------------------+  |
+|               |                  |
+|               v                  |
+|  +----------------------------+  |
+|  |           WSL 2            |  |
+|  |                            |  |
+|  |     Ambiente Linux         |  |
+|  |                            |  |
+|  |     Docker Engine          |  |
+|  |        (dockerd)           |  |
+|  +----------------------------+  |
+|               |                  |
+|               v                  |
+|  +----------------------------+  |
+|  |          Containers        |  |
+|  |                            |  |
+|  |   Nginx, MySQL, Python...  |  |
+|  +----------------------------+  |
++----------------------------------+
+```
 
-Essa integração é especialmente útil para quem desenvolve aplicações no Windows, mas precisa trabalhar com tecnologias frequentemente utilizadas em ambientes Linux.
+Essa representação é simplificada, mas demonstra a relação entre os componentes.
+
+- **Windows:** sistema operacional principal.
+- **Docker Desktop:** gerencia e integra o ambiente Docker.
+- **WSL 2:** fornece o kernel Linux necessário para executar containers Linux.
+- **Docker Engine:** gerencia e executa os containers.
+- **Containers:** ambientes isolados onde as aplicações são executadas.
+
+O Docker Desktop também permite integrar distribuições Linux instaladas no WSL 2, possibilitando utilizar ferramentas de desenvolvimento diretamente nesses ambientes.
+
+### 5.3. Containers Linux x Windows
+
+O Docker também permite trabalhar com containers Windows, mas eles possuem requisitos e funcionamento diferentes dos containers Linux.
+
+A escolha depende do sistema operacional e da aplicação que será executada.
+
+No ambiente de estudos com Docker Desktop e WSL 2, o foco está principalmente na execução de containers Linux.
 
 ## 6. Prática: comandos utilizados
 
@@ -176,12 +276,12 @@ Cada execução desse comando cria um novo container, mesmo quando a imagem já 
 ### 6.4. Removendo um container
 
 ```bash
-docker rm <container_id>
+docker rm NOME_OU_ID
 ```
 
 Remove um container que não esteja em execução.
 
-O identificador pode ser obtido por meio do comando `docker ps -a`.
+O nome ou ID pode ser obtido por meio do comando `docker ps -a`.
 
 ### 6.5. Listando imagens
 
@@ -190,19 +290,6 @@ docker images
 ```
 
 Lista as imagens armazenadas localmente, apresentando informações como nome, tag, identificador e tamanho.
-
-### 6.6. Diferença entre imagens e containers
-
-É importante compreender que imagens e containers possuem funções e ciclos de vida diferentes.
-
-| Imagem | Container |
-|---|---|
-| É um modelo utilizado para criar containers. | É uma instância executável de uma imagem. |
-| Não representa uma aplicação em execução. | É onde a aplicação é executada. |
-| Pode ser utilizada para criar vários containers. | Pode ser iniciado, parado e removido. |
-| É armazenada localmente ou em registros. | Possui seu próprio estado e ciclo de vida. |
-
-Remover um container não significa remover a imagem utilizada para criá-lo.
 
 ## 7. Observações da prática
 
@@ -224,14 +311,38 @@ O código `0` indica que o processo terminou sem erros.
 
 Isso é esperado em aplicações que executam uma tarefa, apresentam um resultado e encerram sua execução, como acontece com a imagem `hello-world`.
 
-## 8. Conclusão
+### 7.2. Diferença entre imagens e containers
 
-O funcionamento do Docker depende da integração entre diferentes componentes.
+É importante compreender que imagens e containers possuem funções e ciclos de vida diferentes.
 
-O Docker Client permite que o usuário envie comandos, a Docker API realiza a comunicação e o Docker Daemon processa as solicitações e gerencia os recursos da plataforma.
+| Imagem | Container |
+|---|---|
+| É um modelo utilizado para criar containers. | É uma instância executável de uma imagem. |
+| Não representa uma aplicação em execução. | É onde a aplicação é executada. |
+| Pode ser utilizada para criar vários containers. | Pode ser iniciado, parado e removido. |
+| É armazenada localmente ou em registros. | Possui seu próprio estado e ciclo de vida. |
 
-Também foram estudadas as diferenças entre Docker Engine e Docker Desktop, além da integração entre Docker, Windows e WSL 2.
+Remover um container não significa remover a imagem utilizada para criá-lo.
 
-Na parte prática, foram utilizados comandos para listar, executar e remover containers, além de consultar as imagens armazenadas localmente.
+## 8. Boas práticas e pontos de atenção
+
+Ao trabalhar com Docker, é importante compreender algumas características do seu funcionamento:
+
+- **Diferenciar imagens e containers:** são recursos distintos e possuem ciclos de vida independentes.
+- **Entender o papel de cada componente:** Client, Daemon e API possuem responsabilidades diferentes.
+- **Verificar o estado dos containers:** utilizar `docker ps` e `docker ps -a` para acompanhar sua execução.
+- **Remover recursos desnecessários:** containers encerrados podem ser removidos quando não forem mais necessários.
+- **Compreender o ambiente de execução:** no Windows, é importante entender a integração entre Docker Desktop e WSL 2.
+- **Não confundir Docker Desktop com Docker Engine:** o Desktop facilita a utilização, enquanto o Engine é responsável pelo gerenciamento e execução dos containers.
+
+## 9. Conclusão
+
+O funcionamento do Docker depende da integração entre diferentes componentes que trabalham juntos para receber comandos, processar solicitações e executar aplicações em containers.
+
+Nesta aula, conhecemos o Docker Engine, o Docker Client, o Docker Daemon e a Docker API, compreendendo como acontece a comunicação entre eles.
+
+Também estudamos as diferenças entre Docker Engine e Docker Desktop e entendemos como o WSL 2 permite executar containers Linux no Windows.
+
+Por fim, utilizamos comandos para listar, executar e remover containers, além de consultar as imagens armazenadas localmente.
 
 Compreender esses conceitos é fundamental para avançar no gerenciamento de containers e na utilização do Docker em projetos de desenvolvimento.
